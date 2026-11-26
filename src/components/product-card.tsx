@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import type { Product } from "@/lib/catalog";
+import type { Product } from "@/lib/products";
 import { HeartIcon } from "./icons";
 import { ProductBadge } from "./product-badge";
 import { ProductPrice } from "./product-price";
@@ -15,7 +15,7 @@ export function ProductCard({
   return (
     <article className="group relative stack gap-3">
       <div className="media-product">
-        <Image src={product.image} alt="" fill sizes={sizes} />
+        <Image src={product.imageUrl} alt="" fill sizes={sizes} />
         <ProductBadge product={product} />
       </div>
 
@@ -28,7 +28,7 @@ export function ProductCard({
       </button>
 
       <div className="stack gap-1">
-        <p className="eyebrow">{product.category}</p>
+        <p className="eyebrow">{product.category.name}</p>
         <h3 className="text-sm">
           {/* Stretched link: the whole card is clickable, button stays separate. */}
           <Link

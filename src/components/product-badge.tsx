@@ -1,4 +1,4 @@
-import type { Product } from "@/lib/catalog";
+import type { Product } from "@/lib/products";
 
 /** Corner tag over a product image well. Sold out takes precedence over
  * merchandising badges so listings and detail pages agree on availability. */

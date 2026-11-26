@@ -9,22 +9,22 @@ import { ProductCard } from "@/components/product-card";
 import { ProductPrice } from "@/components/product-price";
 import { SectionHeading } from "@/components/section-heading";
 import { StockIndicator } from "@/components/stock-indicator";
-import { getProduct, getRelatedProducts, products, type Product } from "@/lib/catalog";
+import { getProduct, getProductSlugs, getRelatedProducts, type Product } from "@/lib/products";
 
-export function generateStaticParams() {
-  return Object.keys(products).map((slug) => ({ slug }));
+export async function generateStaticParams() {
+  return (await getProductSlugs()).map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({
   params,
 }: PageProps<"/products/[slug]">): Promise<Metadata> {
-  const product = getProduct((await params).slug);
+  const product = await getProduct((await params).slug);
   if (!product) return {};
 
   return {
     title: `${product.name} — Atelier`,
     description: product.description,
-    openGraph: { images: [{ url: product.image, width: 1200, height: 1500 }] },
+    openGraph: { images: [{ url: product.imageUrl, width: 1200, height: 1500 }] },
   };
 }
 
@@ -40,11 +40,8 @@ export default function ProductPage({ params }: PageProps<"/products/[slug]">) {
   );
 }
 
-const categoryHref = (category: string) =>
-  `/collections/${category.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
-
-function ProductView({ slug }: { slug: string }) {
-  const product = getProduct(slug);
+async function ProductView({ slug }: { slug: string }) {
+  const product = await getProduct(slug);
   if (!product) notFound();
 
   return (
@@ -67,8 +64,8 @@ function Breadcrumbs({ product }: { product: Product }) {
           <span aria-hidden="true">/</span>
         </li>
         <li className="cluster gap-2">
-          <Link href={categoryHref(product.category)} className="link-reveal">
-            {product.category}
+          <Link href={`/collections/${product.category.slug}`} className="link-reveal">
+            {product.category.name}
           </Link>
           <span aria-hidden="true">/</span>
         </li>
@@ -93,7 +90,7 @@ function ProductHero({ product }: { product: Product }) {
       <div className="-mx-(--gutter) md:mx-0">
         <div className="media-product">
           <Image
-            src={product.image}
+            src={product.imageUrl}
             alt={product.name}
             fill
             preload
@@ -105,8 +102,8 @@ function ProductHero({ product }: { product: Product }) {
 
       <div className="stack gap-8 lg:sticky lg:top-[calc(var(--header-h)+2rem)] lg:self-start lg:pt-6">
         <div className="stack gap-3">
-          <Link href={categoryHref(product.category)} className="eyebrow link-reveal self-start">
-            {product.category}
+          <Link href={`/collections/${product.category.slug}`} className="eyebrow link-reveal self-start">
+            {product.category.name}
           </Link>
           <h1 id="product-title" className="text-h1">
             {product.name}
@@ -180,8 +177,8 @@ function Disclosure({
   );
 }
 
-function RelatedProducts({ slug }: { slug: string }) {
-  const related = getRelatedProducts(slug);
+async function RelatedProducts({ slug }: { slug: string }) {
+  const related = await getRelatedProducts(slug);
   if (related.length === 0) return null;
 
   return (

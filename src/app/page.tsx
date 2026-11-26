@@ -9,9 +9,9 @@ import {
   collections,
   featuredEdit,
   hero,
-  newArrivals,
   stories,
 } from "@/lib/catalog";
+import { getNewArrivals, getProductsBySlugs } from "@/lib/products";
 
 export default function Home() {
   return (
@@ -116,7 +116,9 @@ function Collections() {
   );
 }
 
-function NewArrivals() {
+async function NewArrivals() {
+  const newArrivals = await getNewArrivals();
+
   return (
     <section aria-label="New arrivals" className="section container-page stack gap-8 pt-0">
       <SectionHeading kicker="Just landed" title="New arrivals" href="/collections/new" />
@@ -132,7 +134,9 @@ function NewArrivals() {
 }
 
 /* Large editorial image paired with a shoppable 2×2 product grid. */
-function FeaturedEdit() {
+async function FeaturedEdit() {
+  const editProducts = await getProductsBySlugs(featuredEdit.productSlugs);
+
   return (
     <section aria-labelledby="edit-title" className="section divider">
       <div className="container-page grid gap-8 lg:grid-cols-2 lg:gap-12">
@@ -159,7 +163,7 @@ function FeaturedEdit() {
             </Link>
           </div>
           <ul className="grid grid-cols-2 gap-x-2 gap-y-8 md:gap-x-4">
-            {featuredEdit.products.map((p) => (
+            {editProducts.map((p) => (
               <li key={p.slug}>
                 <ProductCard product={p} sizes="(min-width: 64rem) 25vw, 50vw" />
               </li>

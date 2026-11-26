@@ -1,26 +1,480 @@
 @import "tailwindcss";
 
+/* ==========================================================================
+   Atelier design system
+   Principles: monochrome, editorial whitespace, square edges, hairline
+   borders, small tracked uppercase labels, imagery does the talking.
+   ========================================================================== */
+
+/* --- Semantic color + layout variables (scopeable, see .theme-inverse) --- */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --paper: #ffffff; /* page background */
+  --ink: #000000; /* primary text, primary buttons */
+  --ink-muted: #5c5c5c; /* secondary text (≥ 4.5:1 on paper) */
+  --ink-subtle: #8c8c8c; /* placeholders, decorative only */
+  --surface: #f4f4f2; /* product image wells, subtle panels */
+  --line: #e3e3e3; /* hairline dividers */
+  --line-strong: #000000; /* inputs, outlined buttons */
+  --sale: #a50f0f;
+  --success: #1f6a3d;
+  --ink-hover: #2b2b2b; /* primary button hover fill */
+
+  /* Page gutter + header height scale with viewport */
+  --gutter: 1rem;
+  --header-h: 3.5rem;
+  --section-y: 3rem;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
+@media (width >= 48rem) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --gutter: 1.5rem;
+    --section-y: 4.5rem;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@media (width >= 64rem) {
+  :root {
+    --gutter: 2.5rem;
+    --header-h: 4.5rem;
+    --section-y: 6rem;
+  }
+}
+
+@media (width >= 96rem) {
+  :root {
+    --gutter: 4rem;
+  }
+}
+
+/* Dark editorial band (hero overlays, footer, campaign sections). */
+.theme-inverse {
+  --paper: #000000;
+  --ink: #ffffff;
+  --ink-muted: #b0b0b0;
+  --ink-subtle: #7a7a7a;
+  --surface: #141414;
+  --line: #2e2e2e;
+  --line-strong: #ffffff;
+  --ink-hover: #dcdcdc;
+  background-color: var(--paper);
+  color: var(--ink);
+}
+
+/* --- Tailwind theme tokens --- */
+@theme inline {
+  /* Colors → bg-paper, text-ink, border-line, bg-surface, text-sale … */
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-subtle: var(--ink-subtle);
+  --color-surface: var(--surface);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-sale: var(--sale);
+  --color-success: var(--success);
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --spacing-gutter: var(--gutter);
+  --spacing-header: var(--header-h);
+  --spacing-section: var(--section-y);
+}
+
+@theme {
+  /* Type scale: small, restrained UI text; fluid display sizes. */
+  --text-2xs: 0.6875rem; /* 11px – badges, legal */
+  --text-2xs--line-height: 1.4;
+  --text-xs: 0.75rem; /* 12px – labels, nav, buttons */
+  --text-xs--line-height: 1.4;
+  --text-sm: 0.8125rem; /* 13px – product names, meta */
+  --text-sm--line-height: 1.5;
+  --text-base: 0.9375rem; /* 15px – body */
+  --text-base--line-height: 1.6;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.45;
+  --text-h3: clamp(1.125rem, 1.05rem + 0.35vw, 1.375rem);
+  --text-h3--line-height: 1.3;
+  --text-h2: clamp(1.375rem, 1.15rem + 1vw, 2rem);
+  --text-h2--line-height: 1.2;
+  --text-h1: clamp(1.75rem, 1.3rem + 2vw, 3rem);
+  --text-h1--line-height: 1.1;
+  --text-display: clamp(2.5rem, 1.5rem + 4.5vw, 6rem);
+  --text-display--line-height: 1;
+  --text-display--letter-spacing: -0.02em;
+  --text-h1--letter-spacing: -0.015em;
+
+  --tracking-display: -0.02em;
+  --tracking-heading: -0.01em;
+  --tracking-label: 0.12em;
+  --tracking-wide: 0.06em;
+
+  /* Containers */
+  --container-page: 120rem; /* full storefront, 1920px */
+  --container-content: 80rem; /* checkout, account */
+  --container-prose: 42rem; /* editorial copy, policies */
+
+  /* Square everything; only pills/avatars round. */
+  --radius-none: 0;
+  --radius-pill: 9999px;
+
+  --ease-luxe: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --aspect-product: 4 / 5;
+  --aspect-editorial: 3 / 4;
+  --aspect-hero: 16 / 9;
+}
+
+/* --- Base --- */
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    scroll-padding-top: var(--header-h);
+  }
+
+  body {
+    background-color: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+  }
+
+  /* Headings stay light: luxury reads as restraint, not weight. */
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-weight: 400;
+    letter-spacing: var(--tracking-heading);
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background-color: var(--ink);
+    color: var(--paper);
+  }
+
+  :focus-visible {
+    outline: 1px solid var(--ink);
+    outline-offset: 3px;
+  }
+
+  hr {
+    border-color: var(--line);
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--ink-subtle);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* --- Layout primitives --- */
+
+/* Full-width storefront container with responsive gutters. */
+@utility container-page {
+  width: 100%;
+  max-width: var(--container-page);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+@utility container-content {
+  width: 100%;
+  max-width: calc(var(--container-content) + var(--gutter) * 2);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+@utility container-prose {
+  width: 100%;
+  max-width: calc(var(--container-prose) + var(--gutter) * 2);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* Break out of a container to the viewport edges (campaign imagery). */
+@utility full-bleed {
+  width: 100vw;
+  margin-inline: calc(50% - 50vw);
+}
+
+@utility section {
+  padding-block: var(--section-y);
+}
+
+@utility stack {
+  display: flex;
+  flex-direction: column;
+}
+
+@utility cluster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+/* Product listing grid: 2 → 3 → 4 columns, tight column gap, airy rows. */
+@utility grid-products {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 0.5rem;
+  row-gap: 2.5rem;
+
+  @media (width >= 48rem) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 1rem;
+    row-gap: 3rem;
+  }
+
+  @media (width >= 80rem) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    row-gap: 4rem;
+  }
+}
+
+/* Image well for product photography: tinted ground, contained image. */
+@utility media-product {
+  position: relative;
+  aspect-ratio: var(--aspect-product);
+  overflow: hidden;
+  background-color: var(--surface);
+
+  & > img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    transition: transform 700ms var(--ease-out-soft);
+  }
+
+  @media (hover: hover) {
+    &:hover > img {
+      transform: scale(1.03);
+    }
+  }
+}
+
+/* Editorial/campaign image: full cover crop. */
+@utility media-cover {
+  position: relative;
+  overflow: hidden;
+
+  & > img,
+  & > video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+@utility divider {
+  border-top: 1px solid var(--line);
+}
+
+/* --- Typography primitives --- */
+
+/* Small uppercase tracked label: nav, eyebrows, filters, badges. */
+@utility label {
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  font-weight: 500;
+}
+
+@utility eyebrow {
+  font-size: var(--text-2xs);
+  line-height: var(--text-2xs--line-height);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  font-weight: 500;
+  color: var(--ink-muted);
+}
+
+@utility price {
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+}
+
+/* --- Links --- */
+
+/* Inline text link: underlined at rest, underline drops on hover. */
+@utility link {
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+  transition: text-decoration-color 200ms var(--ease-luxe);
+
+  &:hover {
+    text-decoration-color: transparent;
+  }
+}
+
+/* Nav/menu link: no underline at rest, hairline grows in on hover/active. */
+@utility link-reveal {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  background-size: 0% 1px;
+  padding-bottom: 2px;
+  transition: background-size 300ms var(--ease-out-soft);
+
+  &:hover,
+  &[aria-current="page"] {
+    background-size: 100% 1px;
+  }
+}
+
+/* --- Buttons --- */
+
+@utility btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 3rem;
+  padding-inline: 2rem;
+  border: 1px solid transparent;
+  border-radius: 0;
+  font-size: var(--text-xs);
+  line-height: 1;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color 200ms var(--ease-luxe),
+    color 200ms var(--ease-luxe),
+    border-color 200ms var(--ease-luxe);
+
+  &:disabled,
+  &[aria-disabled="true"] {
+    opacity: 0.4;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+}
+
+/* Solid black: one per view — add to bag, checkout. */
+@utility btn-primary {
+  background-color: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+
+  &:hover {
+    background-color: var(--ink-hover);
+    border-color: var(--ink-hover);
+  }
+}
+
+/* Outlined: secondary actions; fills on hover. */
+@utility btn-secondary {
+  background-color: transparent;
+  border-color: var(--line-strong);
+  color: var(--ink);
+
+  &:hover {
+    background-color: var(--ink);
+    color: var(--paper);
+  }
+}
+
+/* Text-only CTA over imagery or in dense UI. */
+@utility btn-ghost {
+  padding-inline: 0;
+  min-height: auto;
+  background-color: transparent;
+  color: var(--ink);
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.4em;
+
+  &:hover {
+    text-decoration-color: transparent;
+  }
+}
+
+@utility btn-sm {
+  min-height: 2.5rem;
+  padding-inline: 1.25rem;
+}
+
+@utility btn-block {
+  display: flex;
+  width: 100%;
+}
+
+/* Square icon button for header actions (search, bag, account). */
+@utility btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  color: var(--ink);
+  transition: opacity 200ms var(--ease-luxe);
+
+  &:hover {
+    opacity: 0.6;
+  }
+}
+
+/* --- Form field --- */
+
+@utility field {
+  width: 100%;
+  min-height: 3rem;
+  padding-inline: 1rem;
+  background-color: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 0;
+  font-size: 1rem; /* ≥16px prevents iOS zoom */
+  transition: border-color 200ms var(--ease-luxe);
+
+  &:hover,
+  &:focus {
+    border-color: var(--line-strong);
+    outline: none;
+  }
+
+  &[aria-invalid="true"] {
+    border-color: var(--sale);
+  }
+}
+
+/* --- Header shell --- */
+
+/* Sticky, centered-brand header: [nav] [brand] [actions]. */
+@utility header-bar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  height: var(--header-h);
+  background-color: var(--paper);
+  border-bottom: 1px solid var(--line);
 }

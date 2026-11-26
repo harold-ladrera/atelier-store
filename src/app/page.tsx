@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowRightIcon } from "@/components/icons";
 import { NewsletterForm } from "@/components/newsletter-form";
 import { ProductCard } from "@/components/product-card";
+import { SectionHeading } from "@/components/section-heading";
 import {
   campaign,
   collections,
@@ -24,32 +25,6 @@ export default function Home() {
       <Services />
       <Newsletter />
     </>
-  );
-}
-
-function SectionHeading({
-  kicker,
-  title,
-  href,
-  linkLabel = "View all",
-}: {
-  kicker?: string;
-  title: string;
-  href?: string;
-  linkLabel?: string;
-}) {
-  return (
-    <div className="flex items-end justify-between gap-6">
-      <div className="stack gap-2">
-        {kicker && <p className="eyebrow">{kicker}</p>}
-        <h2 className="text-h2">{title}</h2>
-      </div>
-      {href && (
-        <Link href={href} className="btn btn-ghost shrink-0">
-          {linkLabel}
-        </Link>
-      )}
-    </div>
   );
 }
 

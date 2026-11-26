@@ -1,5 +1,5 @@
-// Sample storefront content for the homepage. Replace with database-backed
-// queries once the catalog schema exists.
+// Sample storefront content for the homepage and product pages. Replace with
+// database-backed queries once the catalog schema exists.
 
 export type Product = {
   slug: string;
@@ -10,6 +10,10 @@ export type Product = {
   colors: number;
   badge?: "New" | "Sale" | "Limited";
   image: string;
+  description: string;
+  details: string[];
+  /** Units available across all sizes and colours; 0 means sold out. */
+  stock: number;
 };
 
 export type Collection = {
@@ -56,6 +60,15 @@ export const products: Record<string, Product> = {
     colors: 2,
     badge: "New",
     image: product("1551028719-00167b16eac5"),
+    description:
+      "Cut from supple lambskin with a softly broken-in hand, this biker keeps the classic asymmetric zip and notched lapels but trims the volume for a closer, cleaner line.",
+    details: [
+      "100% lambskin leather; cupro lining",
+      "Asymmetric front zip with antiqued brass hardware",
+      "Zipped cuffs and three zip pockets",
+      "Made in Italy",
+    ],
+    stock: 6,
   },
   "satin-bomber-jacket": {
     slug: "satin-bomber-jacket",
@@ -64,6 +77,15 @@ export const products: Record<string, Product> = {
     price: 980,
     colors: 3,
     image: product("1591047139829-d91aecb6caea"),
+    description:
+      "A lightweight bomber in garment-washed satin with a gentle sheen. Ribbed trims and a relaxed body make it an easy layer over knitwear or a simple tee.",
+    details: [
+      "100% polyamide satin; lightly padded",
+      "Rib-knit collar, cuffs and hem",
+      "Two welt pockets and an interior zip pocket",
+      "Made in Portugal",
+    ],
+    stock: 14,
   },
   "fringed-knit-poncho": {
     slug: "fringed-knit-poncho",
@@ -72,6 +94,15 @@ export const products: Record<string, Product> = {
     price: 640,
     colors: 2,
     image: product("1434389677669-e08b4cac3105"),
+    description:
+      "An open-knit cotton poncho finished with hand-knotted fringe. It drapes loosely over the shoulders and folds small enough to carry for cooler evenings.",
+    details: [
+      "100% organic cotton",
+      "Hand-knotted fringe hem",
+      "One size; relaxed drape",
+      "Made in Portugal",
+    ],
+    stock: 3,
   },
   "organic-cotton-tee": {
     slug: "organic-cotton-tee",
@@ -80,6 +111,15 @@ export const products: Record<string, Product> = {
     price: 190,
     colors: 5,
     image: product("1521572163474-6864f9cf17ab"),
+    description:
+      "Our everyday tee in a mid-weight organic cotton jersey that softens with every wash. A straight, slightly boxy cut with a narrow ribbed neckline.",
+    details: [
+      "100% organic cotton jersey, 200 gsm",
+      "Ribbed crew neck",
+      "Straight, relaxed fit",
+      "Made in Portugal",
+    ],
+    stock: 42,
   },
   "top-handle-bag": {
     slug: "top-handle-bag",
@@ -89,6 +129,15 @@ export const products: Record<string, Product> = {
     colors: 3,
     badge: "New",
     image: product("1584917865442-de89df76afd3"),
+    description:
+      "A structured top-handle bag in smooth calf leather, with a single rolled handle and a detachable strap for wearing across the body.",
+    details: [
+      "Smooth calf leather; suede lining",
+      "Magnetic flap closure",
+      "Detachable, adjustable shoulder strap",
+      "Made in Florence, Italy",
+    ],
+    stock: 8,
   },
   "tapered-satin-trouser": {
     slug: "tapered-satin-trouser",
@@ -99,6 +148,15 @@ export const products: Record<string, Product> = {
     colors: 2,
     badge: "Sale",
     image: product("1594633312681-425c7b97ccd1"),
+    description:
+      "A fluid satin trouser with a high rise and a gently tapered leg. An elasticated back waist keeps it comfortable from day into evening.",
+    details: [
+      "100% triacetate satin",
+      "Concealed front fastening; elasticated back waist",
+      "Side seam pockets",
+      "Made in Italy",
+    ],
+    stock: 5,
   },
   "round-metal-sunglasses": {
     slug: "round-metal-sunglasses",
@@ -107,6 +165,15 @@ export const products: Record<string, Product> = {
     price: 420,
     colors: 2,
     image: product("1511499767150-a48a237f0083"),
+    description:
+      "Fine round frames in brushed metal with adjustable nose pads and gradient lenses. Light enough to forget you are wearing them.",
+    details: [
+      "Brushed stainless steel frame",
+      "Gradient lenses with 100% UV protection",
+      "Adjustable nose pads",
+      "Supplied with a leather case",
+    ],
+    stock: 11,
   },
   "printed-stiletto-pump": {
     slug: "printed-stiletto-pump",
@@ -116,6 +183,15 @@ export const products: Record<string, Product> = {
     colors: 1,
     badge: "Limited",
     image: product("1543163521-1bf539c55dd2"),
+    description:
+      "A pointed-toe stiletto pump in printed leather, set on a slender 95mm heel. Produced in a limited run for the season.",
+    details: [
+      "Printed calf leather upper; leather sole",
+      "95mm stiletto heel",
+      "Padded leather insole",
+      "Made in Italy",
+    ],
+    stock: 2,
   },
   "leather-derby": {
     slug: "leather-derby",
@@ -124,6 +200,15 @@ export const products: Record<string, Product> = {
     price: 760,
     colors: 2,
     image: product("1614252235316-8c857d38b5f4"),
+    description:
+      "A polished leather derby built on a rounded last with a hard-wearing rubber sole. Goodyear-welted, so it can be resoled for years to come.",
+    details: [
+      "Polished calf leather upper",
+      "Goodyear-welted rubber sole",
+      "Leather lining",
+      "Made in Portugal",
+    ],
+    stock: 9,
   },
   "crystal-drop-earrings": {
     slug: "crystal-drop-earrings",
@@ -132,8 +217,40 @@ export const products: Record<string, Product> = {
     price: 560,
     colors: 1,
     image: product("1535632066927-ab7c9ab60908"),
+    description:
+      "Faceted crystal drops suspended from fine gold-plated hooks. They catch the light with every movement.",
+    details: [
+      "Gold-plated brass; glass crystal",
+      "Hook fastening",
+      "Drop length 5cm",
+      "Sold as a pair",
+    ],
+    stock: 0,
   },
 };
+
+export const getProduct = (slug: string): Product | undefined =>
+  Object.hasOwn(products, slug) ? products[slug] : undefined;
+
+/** Same-category pieces first, then the rest of the catalog, excluding `slug`. */
+export function getRelatedProducts(slug: string, limit = 4): Product[] {
+  const category = getProduct(slug)?.category;
+  const others = Object.values(products).filter((p) => p.slug !== slug);
+  return [
+    ...others.filter((p) => p.category === category),
+    ...others.filter((p) => p.category !== category),
+  ].slice(0, limit);
+}
+
+export type StockState = "in-stock" | "low-stock" | "sold-out";
+
+const LOW_STOCK_THRESHOLD = 3;
+
+export function stockStatus(stock: number): { state: StockState; label: string } {
+  if (stock <= 0) return { state: "sold-out", label: "Sold out" };
+  if (stock <= LOW_STOCK_THRESHOLD) return { state: "low-stock", label: `Only ${stock} left` };
+  return { state: "in-stock", label: "In stock" };
+}
 
 const pick = (...slugs: (keyof typeof products)[]) =>
   slugs.map((slug) => products[slug]);

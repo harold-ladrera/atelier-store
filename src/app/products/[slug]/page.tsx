@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
+import { Breadcrumbs } from "@/components/breadcrumbs";
 import { HeartIcon } from "@/components/icons";
 import { ProductBadge } from "@/components/product-badge";
 import { ProductCard } from "@/components/product-card";
@@ -46,34 +47,16 @@ async function ProductView({ slug }: { slug: string }) {
 
   return (
     <>
-      <Breadcrumbs product={product} />
+      <Breadcrumbs
+        items={[
+          { label: "Home", href: "/" },
+          { label: product.category.name, href: `/collections/${product.category.slug}` },
+          { label: product.name },
+        ]}
+      />
       <ProductHero product={product} />
       <RelatedProducts slug={product.slug} />
     </>
-  );
-}
-
-function Breadcrumbs({ product }: { product: Product }) {
-  return (
-    <nav aria-label="Breadcrumb" className="container-page py-4 lg:py-6">
-      <ol className="cluster gap-2 eyebrow">
-        <li className="cluster gap-2">
-          <Link href="/" className="link-reveal">
-            Home
-          </Link>
-          <span aria-hidden="true">/</span>
-        </li>
-        <li className="cluster gap-2">
-          <Link href={`/collections/${product.category.slug}`} className="link-reveal">
-            {product.category.name}
-          </Link>
-          <span aria-hidden="true">/</span>
-        </li>
-        <li aria-current="page" className="text-ink">
-          {product.name}
-        </li>
-      </ol>
-    </nav>
   );
 }
 

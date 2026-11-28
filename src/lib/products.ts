@@ -21,6 +21,9 @@ export type Product = {
   stock: number;
 };
 
+/** Storefront view of a category; its slug is the /collections/[slug] segment. */
+export type Category = Product["category"];
+
 /** Cache tag for all catalog reads; `revalidateTag(PRODUCTS_TAG)` after writes. */
 export const PRODUCTS_TAG = "products";
 
@@ -65,6 +68,42 @@ export async function getNewArrivals(limit = 8): Promise<Product[]> {
   cacheLife("hours");
 
   return selectProducts().orderBy(desc(products.createdAt), asc(products.id)).limit(limit);
+}
+
+/** All categories, in catalog (insertion) order. */
+export async function getCategories(): Promise<Category[]> {
+  "use cache";
+  cacheTag(PRODUCTS_TAG);
+  cacheLife("hours");
+
+  return db
+    .select({ slug: categories.slug, name: categories.name })
+    .from(categories)
+    .orderBy(asc(categories.id));
+}
+
+export async function getCategory(slug: string): Promise<Category | null> {
+  "use cache";
+  cacheTag(PRODUCTS_TAG);
+  cacheLife("hours");
+
+  const [row] = await db
+    .select({ slug: categories.slug, name: categories.name })
+    .from(categories)
+    .where(eq(categories.slug, slug))
+    .limit(1);
+  return row ?? null;
+}
+
+/** Products in a category, newest first. */
+export async function getProductsByCategory(slug: string): Promise<Product[]> {
+  "use cache";
+  cacheTag(PRODUCTS_TAG);
+  cacheLife("hours");
+
+  return selectProducts()
+    .where(eq(categories.slug, slug))
+    .orderBy(desc(products.createdAt), asc(products.id));
 }
 
 /** Hand-picked products, returned in the order given; unknown slugs are skipped. */

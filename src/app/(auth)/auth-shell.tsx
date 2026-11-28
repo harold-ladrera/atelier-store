@@ -14,11 +14,14 @@ export function AuthShell({
   title,
   searchParams,
   form,
+  fields = 2,
 }: {
   eyebrow: string;
   title: string;
   searchParams: SearchParams;
   form: (next: string) => ReactNode;
+  /** Number of inputs in the form, so the loading skeleton matches its height. */
+  fields?: number;
 }) {
   return (
     <section aria-labelledby="auth-title" className="container-page py-section">
@@ -29,7 +32,7 @@ export function AuthShell({
             {title}
           </h1>
         </header>
-        <Suspense fallback={<FormSkeleton />}>
+        <Suspense fallback={<FormSkeleton fields={fields} />}>
           {searchParams.then(({ next }) => (
             <RedirectIfSignedIn next={safeNext(Array.isArray(next) ? next[0] : next)}>{form}</RedirectIfSignedIn>
           ))}
@@ -45,10 +48,10 @@ async function RedirectIfSignedIn({ next, children }: { next: string; children: 
 }
 
 /* Mirrors the form layout so the stream-in doesn't shift the page. */
-function FormSkeleton() {
+function FormSkeleton({ fields }: { fields: number }) {
   return (
-    <div aria-busy="true" aria-label="Loading form" className="stack gap-5">
-      {Array.from({ length: 2 }, (_, i) => (
+    <div aria-busy="true" aria-label="Loading form" className="stack animate-pulse gap-5">
+      {Array.from({ length: fields }, (_, i) => (
         <div key={i} className="stack gap-2">
           <div className="h-3 w-16 bg-surface" />
           <div className="h-12 w-full border border-line" />

@@ -22,7 +22,8 @@ npm run db:migrate   # apply migrations
 npm run db:push      # push schema directly (no migration file)
 npm run db:studio
 npm run db:seed      # idempotent catalog seed (src/db/seed), upserts on slug
-npm run auth:generate  # regenerate Better Auth tables -> src/db/schema/auth.ts
+npm run auth:generate  # regenerate Better Auth tables -> src/db/schema/auth.ts (re-apply the hand edits noted at its top)
+npm run auth:make-admin -- <email> [--revoke]  # promote an existing user to admin (or back to customer)
 ```
 
 There is no test runner configured yet.
@@ -33,7 +34,12 @@ Setup: copy `.env.example` to `.env.local`, set `DATABASE_URL` (Neon **pooled** 
 
 - **Env** — `src/lib/env.ts` validates `process.env` with Zod at import time and throws on invalid values. Import `env` from `@/lib/env` instead of reading `process.env` directly. New env vars must be added to both the schema and `.env.example`.
 - **Database** — `src/db/index.ts` exports a single Drizzle client `db` (neon-http, `casing: "snake_case"`) with the full schema attached. Define tables in camelCase TS under `src/db/schema/` and re-export them from `src/db/schema/index.ts` (the barrel is what both `db` and drizzle-kit see). `drizzle.config.ts` loads `.env.local` then `.env` and also uses `snake_case` casing — keep the two in sync.
-- **Auth** — `src/lib/auth/index.ts` is the Better Auth server instance (Drizzle adapter, `pg`). No sign-in methods or plugins are configured yet; `nextCookies()` must remain the **last** plugin. `src/app/api/auth/[...all]/route.ts` mounts it; `src/lib/auth/client.ts` is the same-origin React client. After changing auth config/plugins, run `npm run auth:generate`, ensure `export * from "./auth"` is present in the schema barrel, then generate/apply migrations.
+- **Auth** — `src/lib/auth/index.ts` is the Better Auth server instance (Drizzle adapter, `pg`, no transactions on neon-http). Email/password only; DB-backed 30-day sessions with a 5-minute cookie cache. `nextCookies()` must remain the **last** plugin. `src/app/api/auth/[...all]/route.ts` mounts it; `src/lib/auth/client.ts` is the same-origin React client. After changing auth config/plugins, run `npm run auth:generate`, re-apply the hand edits noted at the top of `src/db/schema/auth.ts`, then generate/apply migrations.
+  - **Roles**: `user.role` is `"customer"` (default) or `"admin"`, a Better Auth `additionalField` with `input: false` plus a DB CHECK. It is never settable from sign-up; use `npm run auth:make-admin`.
+  - **Server-side access** goes through `src/lib/auth/session.ts`: `getSession()`, `requireUser(returnTo)`, `requireAdmin()` (bypasses the cookie cache; non-admins get `notFound()`), `safeNext()` for redirect targets. These read headers, so callers must be inside `<Suspense>`.
+  - **Protection layers**: `src/proxy.ts` is an optimistic cookie-presence redirect only. The real gates are `src/app/account/layout.tsx` and `src/app/admin/layout.tsx`. Every page, Server Action and Route Handler that touches user or admin data must still call `requireUser`/`requireAdmin` itself.
+  - **Sign-in/sign-up use `authClient`, not server actions**: Better Auth's rate limiter only runs on HTTP requests to `/api/auth`, so direct `auth.api.signInEmail` calls would bypass it. After an auth change, navigate with `window.location.assign`; the client router cache holds routes prefetched under the old session. Sign-out is a server action (`src/app/(auth)/actions.ts`).
+  - **Verifying auth**: with `cacheComponents`, a 404 or redirect raised inside a Suspense boundary still returns HTTP 200 (the shell has already streamed). Check the body for `NEXT_HTTP_ERROR_FALLBACK;404` / `NEXT_REDIRECT`, not the status code.
 - **Database conventions** (catalog: `src/db/schema/catalog.ts`)
   - Money is stored as integer cents in a single currency (USD) with no currency column. Name these columns `*Cents`. Never use floats or `numeric` for money. `formatPrice` takes cents.
   - Stock is one `products.stock` integer with CHECK ≥ 0. Sold out is derived from `stock = 0`; never store it as a status column. Keep invariants as DB CHECK constraints.

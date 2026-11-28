@@ -13,6 +13,7 @@ export default function SignUpPage({ searchParams }: PageProps<"/sign-up">) {
       eyebrow="Join Atelier"
       title="Create an account"
       searchParams={searchParams}
+      fields={3}
       form={(next) => <SignUpForm next={next} />}
     />
   );

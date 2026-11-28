@@ -61,3 +61,26 @@ export const ArrowRightIcon = (p: SVGProps<SVGSVGElement>) => (
     <path d="M4 12h16m-6-6 6 6-6 6" />
   </Icon>
 );
+
+export const EyeIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Icon {...p}>
+    <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" />
+    <circle cx="12" cy="12" r="3" />
+  </Icon>
+);
+
+export const EyeOffIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Icon {...p}>
+    <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" />
+    <circle cx="12" cy="12" r="3" />
+    <path d="m4 4 16 16" />
+  </Icon>
+);
+
+/* Quarter-arc spinner; pair with visible text — reduced motion stops the spin. */
+export const SpinnerIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Icon width={14} height={14} strokeLinecap="butt" {...p}>
+    <circle cx="12" cy="12" r="9" opacity={0.25} />
+    <path d="M21 12a9 9 0 0 0-9-9" />
+  </Icon>
+);

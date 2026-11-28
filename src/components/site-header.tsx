@@ -1,5 +1,7 @@
 import Link from "next/link";
-import { BagIcon, CloseIcon, MenuIcon, SearchIcon, UserIcon } from "./icons";
+import { Suspense } from "react";
+import { BagCount, BagLink } from "./bag-count";
+import { CloseIcon, MenuIcon, SearchIcon, UserIcon } from "./icons";
 
 const nav = [
   { href: "/collections/new", label: "New In" },
@@ -77,12 +79,10 @@ export function SiteHeader() {
             <Link href="/account" className="btn-icon hidden sm:inline-flex" aria-label="Account">
               <UserIcon />
             </Link>
-            <Link href="/bag" className="btn-icon relative" aria-label="Bag, 0 items">
-              <BagIcon />
-              <span className="absolute top-[0.95rem] left-1/2 -translate-x-1/2 text-[0.5625rem] leading-none tabular-nums">
-                0
-              </span>
-            </Link>
+            {/* The count reads a cookie, so only the badge waits; the header stays static. */}
+            <Suspense fallback={<BagLink count={0} />}>
+              <BagCount />
+            </Suspense>
           </div>
         </div>
       </header>

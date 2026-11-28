@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
+import { AddToBag } from "@/components/add-to-bag";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { HeartIcon } from "@/components/icons";
 import { ProductBadge } from "@/components/product-badge";
@@ -104,9 +105,7 @@ function ProductHero({ product }: { product: Product }) {
         <div className="stack gap-4">
           <StockIndicator stock={product.stock} />
           <div className="stack gap-2">
-            <button type="button" className="btn btn-primary btn-block" disabled={soldOut}>
-              {soldOut ? "Sold out" : "Add to bag"}
-            </button>
+            <AddToBag slug={product.slug} soldOut={soldOut} />
             <button type="button" className="btn btn-secondary btn-block">
               <HeartIcon width={16} height={16} />
               Save to wishlist

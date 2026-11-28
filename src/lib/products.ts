@@ -1,4 +1,4 @@
-import { asc, desc, eq, inArray, ne, sql } from "drizzle-orm";
+import { and, asc, desc, eq, ilike, inArray, ne, or, sql } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/db";
 import { categories, products } from "@/db/schema";
@@ -116,6 +116,36 @@ export async function getProductsBySlugs(slugs: string[]): Promise<Product[]> {
   const rows = await selectProducts().where(inArray(products.slug, slugs));
   const bySlug = new Map(rows.map((r) => [r.slug, r]));
   return slugs.flatMap((s) => bySlug.get(s) ?? []);
+}
+
+/** Longest query `searchProducts` accepts; longer input is truncated. */
+export const SEARCH_QUERY_MAX = 100;
+
+/** Escapes LIKE wildcards so user input matches literally. */
+const likePattern = (term: string) => `%${term.replace(/[\\%_]/g, "\\$&")}%`;
+
+/**
+ * Case-insensitive keyword search. Every word must appear in the product's
+ * name, description or category; name matches rank first, then newest.
+ */
+export async function searchProducts(query: string, limit = 48): Promise<Product[]> {
+  "use cache";
+  cacheTag(PRODUCTS_TAG);
+  cacheLife("hours");
+
+  const terms = query.slice(0, SEARCH_QUERY_MAX).trim().split(/\s+/).filter(Boolean);
+  if (terms.length === 0) return [];
+
+  const matches = terms.map((term) => {
+    const p = likePattern(term);
+    return or(ilike(products.name, p), ilike(products.description, p), ilike(categories.name, p));
+  });
+  const nameMatches = and(...terms.map((term) => ilike(products.name, likePattern(term))));
+
+  return selectProducts()
+    .where(and(...matches))
+    .orderBy(desc(sql`(${nameMatches})`), desc(products.createdAt), asc(products.id))
+    .limit(limit);
 }
 
 /** Same-category pieces first, then the rest of the catalog, excluding `slug`. */

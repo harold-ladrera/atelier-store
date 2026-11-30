@@ -4,7 +4,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { requireUser } from "@/lib/auth/session";
+import { ArrowRightIcon, CheckIcon } from "@/components/icons";
 import { formatPrice } from "@/lib/catalog";
+import type { OrderStatus as Status } from "@/db/schema";
 import { getOrderForUser } from "@/lib/orders";
 import { AccountSkeleton } from "../../account-skeleton";
 import { DetailList } from "../../detail-list";
@@ -16,13 +18,12 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
-const intro: Record<string, string> = {
-  paid: "Thank you — your payment is confirmed. We'll email you when your order ships.",
-  processing: "Thank you — your payment is being processed. We'll confirm by email once it clears.",
-  pending:
-    "We're waiting for our payment provider to confirm your payment, which usually takes a few seconds. If you didn't complete checkout, you haven't been charged.",
-  expired: "This checkout wasn't completed, so you haven't been charged.",
-  failed: "Your payment didn't go through, so you haven't been charged.",
+const heading: Record<Status, string> = {
+  paid: "Order confirmed",
+  processing: "Order received",
+  pending: "Confirming your order",
+  expired: "Checkout not completed",
+  failed: "Payment unsuccessful",
 };
 
 export default function OrderPage({ params }: PageProps<"/account/orders/[id]">) {
@@ -49,11 +50,11 @@ async function OrderDetail({ params }: Pick<PageProps<"/account/orders/[id]">, "
         <p className="eyebrow">
           Order {orderNumber(order.id)} · {orderDate.format(order.createdAt)}
         </p>
-        <h2 className="text-h2">{order.status === "paid" ? "Order confirmed" : "Your order"}</h2>
+        <h2 className="text-h2">{heading[order.status]}</h2>
         <OrderStatus status={order.status} />
-        <p className="max-w-xl text-ink-muted">{intro[order.status]}</p>
-        {order.status === "pending" && <RefreshWhilePending />}
       </header>
+
+      <ConfirmationPanel status={order.status} email={order.email} paidAt={order.paidAt} />
 
       <section aria-labelledby="items-title" className="stack gap-2">
         <h3 id="items-title" className="label divider pt-6">
@@ -128,9 +129,105 @@ async function OrderDetail({ params }: Pick<PageProps<"/account/orders/[id]">, "
         </section>
       )}
 
-      <Link href="/account/orders" className="btn btn-ghost self-start">
-        All orders
-      </Link>
+      <NextSteps status={order.status} />
+    </div>
+  );
+}
+
+/**
+ * The payment outcome, from the order's own status, which only the Stripe
+ * webhook moves to processing or paid. A live region, so the change is
+ * announced when the pending poll re-renders the page.
+ */
+function ConfirmationPanel({ status, email, paidAt }: { status: Status; email: string | null; paidAt: Date | null }) {
+  const to = email ? <span className="text-ink">{email}</span> : "your email address";
+  const content = {
+    paid: {
+      title: "Thank you — your payment is confirmed",
+      body: (
+        <>
+          {paidAt && <>Paid on {orderDate.format(paidAt)}. </>}A confirmation has been sent to {to}, and we&apos;ll
+          email you again when your order ships.
+        </>
+      ),
+    },
+    processing: {
+      title: "Thank you — your payment is processing",
+      body: (
+        <>
+          Some payment methods take a few days to clear. Your pieces are held for you meanwhile, and we&apos;ll write to{" "}
+          {to} once the payment is confirmed.
+        </>
+      ),
+    },
+    pending: {
+      title: "Waiting for payment confirmation",
+      body: (
+        <>
+          Our payment provider usually confirms within a few seconds and this page will update on its own. If you
+          didn&apos;t complete checkout, you haven&apos;t been charged.
+        </>
+      ),
+    },
+    expired: {
+      title: "This checkout wasn't completed",
+      body: <>You haven&apos;t been charged.</>,
+    },
+    failed: {
+      title: "Your payment didn't go through",
+      body: <>You haven&apos;t been charged.</>,
+    },
+  }[status];
+
+  return (
+    <div
+      aria-live="polite"
+      className={`grid gap-4 bg-surface px-4 py-4 sm:px-6 sm:py-5 ${status === "paid" ? "grid-cols-[auto_minmax(0,1fr)]" : ""}`}
+    >
+      {status === "paid" && (
+        <span className="grid size-9 place-items-center rounded-pill bg-success text-paper">
+          <CheckIcon strokeWidth={1.75} />
+        </span>
+      )}
+      <div className="stack gap-2">
+        <p className="font-medium">{content.title}</p>
+        <p className="max-w-xl text-sm text-ink-muted">{content.body}</p>
+        {status === "pending" && <RefreshWhilePending />}
+      </div>
+    </div>
+  );
+}
+
+/** What the customer can do from here, by status. */
+function NextSteps({ status }: { status: Status }) {
+  const unpaid = status === "expired" || status === "failed";
+  return (
+    <div className="stack gap-4 divider pt-6">
+      {unpaid && (
+        <p className="max-w-xl text-sm text-ink-muted">
+          {status === "failed" ? "You can try again with another payment method. " : ""}
+          These pieces are no longer held for you, so check your bag or open them from the list above to check out
+          again.
+        </p>
+      )}
+      <div className="cluster gap-3">
+        {unpaid ? (
+          <Link href="/bag" className="btn btn-primary">
+            Go to bag
+            <ArrowRightIcon />
+          </Link>
+        ) : (
+          status !== "pending" && (
+            <Link href="/collections/new" className="btn btn-primary">
+              Continue shopping
+              <ArrowRightIcon />
+            </Link>
+          )
+        )}
+        <Link href="/account/orders" className="btn btn-ghost">
+          All orders
+        </Link>
+      </div>
     </div>
   );
 }

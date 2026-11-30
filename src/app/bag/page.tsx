@@ -44,17 +44,26 @@ async function BagContents({ searchParams }: Pick<PageProps<"/bag">, "searchPara
   const [cart, requestHeaders, { checkout }] = await Promise.all([getCart(), headers(), searchParams]);
   // Optimistic, like src/proxy.ts: only picks the button. startCheckout verifies the session itself.
   const signedIn = Boolean(getSessionCookie(requestHeaders));
-  if (cart.lines.length === 0) return <EmptyBag />;
+  const notice = <CheckoutNotice reason={checkout} />;
+
+  if (cart.lines.length === 0) {
+    return (
+      <div className="stack gap-8">
+        {notice}
+        <EmptyBag />
+      </div>
+    );
+  }
 
   return (
     <div className="stack gap-8">
-      {checkout === "canceled" && (
-        <p role="status" className="divider pt-4 text-sm text-ink-muted">
-          Checkout was cancelled and you haven&apos;t been charged. Your bag is just as you left it.
-        </p>
-      )}
-      <div className={columns}>
-        <ul aria-label="Items in your bag" className="border-b border-line">
+      {notice}
+      {/* While checkout reserves stock, the lines lock so the bag can't change under it. */}
+      <div className={`group ${columns}`}>
+        <ul
+          aria-label="Items in your bag"
+          className="border-b border-line transition-opacity group-has-[[data-checkout=pending]]:pointer-events-none group-has-[[data-checkout=pending]]:opacity-50"
+        >
           {cart.lines.map((line) => (
             <BagLine key={line.product.slug} line={line} />
           ))}
@@ -63,6 +72,35 @@ async function BagContents({ searchParams }: Pick<PageProps<"/bag">, "searchPara
       </div>
     </div>
   );
+}
+
+/** Shown after returning from Stripe without a completed payment. */
+function CheckoutNotice({ reason }: { reason: string | string[] | undefined }) {
+  if (reason === "canceled") {
+    return (
+      <div role="status" className="stack gap-1 bg-surface px-4 py-3 text-sm sm:px-5 sm:py-4">
+        <p className="font-medium">Checkout cancelled</p>
+        <p className="text-ink-muted">
+          You haven&apos;t been charged, and your pieces are back in your bag whenever you&apos;re ready.
+        </p>
+      </div>
+    );
+  }
+  if (reason === "unconfirmed") {
+    return (
+      <div role="status" className="stack gap-1 bg-surface px-4 py-3 text-sm sm:px-5 sm:py-4">
+        <p className="font-medium">We couldn&apos;t find that checkout</p>
+        <p className="text-ink-muted">
+          If you completed payment, your order will appear in{" "}
+          <Link href="/account/orders" className="link">
+            your orders
+          </Link>{" "}
+          shortly and you&apos;ll receive a confirmation email.
+        </p>
+      </div>
+    );
+  }
+  return null;
 }
 
 function BagLine({ line }: { line: CartLine }) {
@@ -167,6 +205,10 @@ function OrderSummary({ cart, signedIn }: { cart: Cart; signedIn: boolean }) {
           <dt>Delivery</dt>
           <dd>Complimentary</dd>
         </div>
+        <div className="flex justify-between gap-4 divider pt-3 font-medium">
+          <dt>Total</dt>
+          <dd className="price">{formatPrice(cart.subtotalCents)}</dd>
+        </div>
       </dl>
       {unavailable > 0 && (
         <p className="text-sm text-sale">
@@ -192,8 +234,8 @@ function OrderSummary({ cart, signedIn }: { cart: Cart; signedIn: boolean }) {
         </Link>
       </div>
       <p className="text-2xs text-ink-muted">
-        Prices reflect the current catalogue and are confirmed at checkout. Your pieces are held for 30 minutes while
-        you pay.
+        You&apos;ll enter your delivery address and pay securely with Stripe. Prices are confirmed at checkout, and
+        your pieces are held for 30 minutes while you pay.
       </p>
     </aside>
   );

@@ -361,7 +361,7 @@ export async function getStalePendingOrders(graceMs = 60 * 60 * 1000) {
 
 // ── Reads for the customer's account ───────────────────────────────────────
 
-export async function getOrdersForUser(userId: string) {
+export async function getOrdersForUser(userId: string, { limit = 50 }: { limit?: number } = {}) {
   return db.query.orders.findMany({
     // Abandoned checkouts (expired, or failed before Stripe saw a payment) aren't orders to the customer.
     where: and(
@@ -374,7 +374,7 @@ export async function getOrdersForUser(userId: string) {
     orderBy: [desc(orders.createdAt)],
     columns: { id: true, status: true, totalCents: true, createdAt: true, paidAt: true },
     with: { items: { columns: { quantity: true, productName: true, imageUrl: true } } },
-    limit: 50,
+    limit,
   });
 }
 

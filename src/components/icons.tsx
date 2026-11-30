@@ -77,6 +77,12 @@ export const EyeOffIcon = (p: SVGProps<SVGSVGElement>) => (
   </Icon>
 );
 
+export const CheckIcon = (p: SVGProps<SVGSVGElement>) => (
+  <Icon {...p}>
+    <path d="m5 12.5 4.5 4.5L19 7.5" />
+  </Icon>
+);
+
 /* Quarter-arc spinner; pair with visible text — reduced motion stops the spin. */
 export const SpinnerIcon = (p: SVGProps<SVGSVGElement>) => (
   <Icon width={14} height={14} strokeLinecap="butt" {...p}>

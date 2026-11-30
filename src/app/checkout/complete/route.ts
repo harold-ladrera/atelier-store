@@ -19,10 +19,10 @@ export async function GET(request: NextRequest) {
     const back = `/checkout/complete?session_id=${encodeURIComponent(sessionId)}`;
     redirect(`/sign-in?next=${encodeURIComponent(back)}`);
   }
-  if (!sessionIdPattern.test(sessionId)) return notFound();
-
+  // No order to show: back to the bag, which explains and points to Orders.
+  if (!sessionIdPattern.test(sessionId)) redirect(UNCONFIRMED);
   const order = await getOrderBySessionForUser(sessionId, session.user.id);
-  if (!order) return notFound();
+  if (!order) redirect(UNCONFIRMED);
 
   // Tidy the bag: the pieces in this order are reserved for it, so they leave
   // the bag; anything added since stays. This is the customer's own cookie and
@@ -36,4 +36,4 @@ export async function GET(request: NextRequest) {
   redirect(`/account/orders/${order.id}`);
 }
 
-const notFound = () => new Response("Not found", { status: 404 });
+const UNCONFIRMED = "/bag?checkout=unconfirmed";

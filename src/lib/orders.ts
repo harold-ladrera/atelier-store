@@ -9,6 +9,7 @@
 // forward and reserved stock is returned at most once.
 import { and, desc, eq, inArray, isNull, lt, or, sql } from "drizzle-orm";
 import { db } from "@/db";
+import { isConstraintError } from "@/db/errors";
 import { orderItems, orders, products, type OrderShippingAddress, type OrderStatus } from "@/db/schema";
 import { getStripe, type Stripe } from "@/lib/stripe";
 
@@ -31,12 +32,6 @@ export type OrderLine = {
 export type OrderChange = { status: OrderStatus | null; stockChanged: boolean };
 const unchanged = (status: OrderStatus | null = null): OrderChange => ({ status, stockChanged: false });
 
-const isConstraintError = (error: unknown, constraint: string): boolean => {
-  for (let e: unknown = error; e && typeof e === "object"; e = (e as { cause?: unknown }).cause) {
-    if ((e as { constraint?: unknown }).constraint === constraint) return true;
-  }
-  return false;
-};
 
 /**
  * Creates a pending order and reserves its stock in one transaction. If any

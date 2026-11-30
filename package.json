@@ -15,7 +15,8 @@
     "auth:generate": "auth generate --config src/lib/auth/index.ts --output src/db/schema/auth.ts",
     "db:seed": "tsx src/db/seed/index.ts",
     "auth:make-admin": "tsx src/db/scripts/make-admin.ts",
-    "orders:sweep": "tsx src/db/scripts/sweep-orders.ts"
+    "orders:sweep": "tsx src/db/scripts/sweep-orders.ts",
+    "check:admin": "tsx scripts/check-admin-guards.ts"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.1",

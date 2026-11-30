@@ -37,7 +37,7 @@ export const hero = {
 
 export type StockState = "in-stock" | "low-stock" | "sold-out";
 
-const LOW_STOCK_THRESHOLD = 3;
+export const LOW_STOCK_THRESHOLD = 3;
 
 export function stockStatus(stock: number): { state: StockState; label: string } {
   if (stock <= 0) return { state: "sold-out", label: "Sold out" };
@@ -118,12 +118,14 @@ export const stories: Story[] = [
   },
 ];
 
-const currency = new Intl.NumberFormat("en-US", {
+const wholeDollars = new Intl.NumberFormat("en-US", {
   style: "currency",
   currency: "USD",
   maximumFractionDigits: 0,
 });
+const withCents = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
 
-/** Formats a price in cents. Store prices are whole dollars, so cents are
- * hidden; drop `maximumFractionDigits` if non-round prices are introduced. */
-export const formatPrice = (cents: number) => currency.format(cents / 100);
+/** Formats a price in cents: "$2,450" for whole dollars, "$19.99" otherwise, so
+ * the shown price always matches what Checkout charges. */
+export const formatPrice = (cents: number) =>
+  (cents % 100 === 0 ? wholeDollars : withCents).format(cents / 100);

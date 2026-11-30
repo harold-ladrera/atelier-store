@@ -8,10 +8,13 @@ import { ProductCard } from "@/components/product-card";
 import { ProductPrice } from "@/components/product-price";
 import { SectionHeading } from "@/components/section-heading";
 import { StockIndicator } from "@/components/stock-indicator";
+import { getSessionCookie } from "better-auth/cookies";
+import { headers } from "next/headers";
 import { getCart, type Cart, type CartLine } from "@/lib/cart";
 import { formatPrice, stockStatus } from "@/lib/catalog";
 import { getNewArrivals } from "@/lib/products";
 import { BagLineControls } from "./bag-line-controls";
+import { CheckoutButton } from "./checkout-button";
 
 export const metadata: Metadata = {
   title: "Bag — Atelier",
@@ -21,7 +24,7 @@ export const metadata: Metadata = {
 const columns = "grid gap-10 lg:grid-cols-[minmax(0,2fr)_minmax(18rem,1fr)] lg:gap-12 xl:gap-20";
 
 // The heading is static; the lines read the bag cookie, so they stream in.
-export default function BagPage() {
+export default function BagPage({ searchParams }: PageProps<"/bag">) {
   return (
     <>
       <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Bag" }]} />
@@ -30,25 +33,34 @@ export default function BagPage() {
           Your bag
         </h1>
         <Suspense fallback={<BagSkeleton />}>
-          <BagContents />
+          <BagContents searchParams={searchParams} />
         </Suspense>
       </section>
     </>
   );
 }
 
-async function BagContents() {
-  const cart = await getCart();
+async function BagContents({ searchParams }: Pick<PageProps<"/bag">, "searchParams">) {
+  const [cart, requestHeaders, { checkout }] = await Promise.all([getCart(), headers(), searchParams]);
+  // Optimistic, like src/proxy.ts: only picks the button. startCheckout verifies the session itself.
+  const signedIn = Boolean(getSessionCookie(requestHeaders));
   if (cart.lines.length === 0) return <EmptyBag />;
 
   return (
-    <div className={columns}>
-      <ul aria-label="Items in your bag" className="border-b border-line">
-        {cart.lines.map((line) => (
-          <BagLine key={line.product.slug} line={line} />
-        ))}
-      </ul>
-      <OrderSummary cart={cart} />
+    <div className="stack gap-8">
+      {checkout === "canceled" && (
+        <p role="status" className="divider pt-4 text-sm text-ink-muted">
+          Checkout was cancelled and you haven&apos;t been charged. Your bag is just as you left it.
+        </p>
+      )}
+      <div className={columns}>
+        <ul aria-label="Items in your bag" className="border-b border-line">
+          {cart.lines.map((line) => (
+            <BagLine key={line.product.slug} line={line} />
+          ))}
+        </ul>
+        <OrderSummary cart={cart} signedIn={signedIn} />
+      </div>
     </div>
   );
 }
@@ -133,7 +145,7 @@ function LineStockNote({ line }: { line: CartLine }) {
   return null;
 }
 
-function OrderSummary({ cart }: { cart: Cart }) {
+function OrderSummary({ cart, signedIn }: { cart: Cart; signedIn: boolean }) {
   const unavailable = cart.lines.filter((l) => l.issue === "sold-out").length;
 
   return (
@@ -163,15 +175,25 @@ function OrderSummary({ cart }: { cart: Cart }) {
         </p>
       )}
       <div className="stack gap-3">
-        <button type="button" className="btn btn-primary btn-block" disabled>
-          Checkout coming soon
-        </button>
+        {!signedIn ? (
+          <Link href="/sign-in?next=/bag" className="btn btn-primary btn-block">
+            Sign in to check out
+          </Link>
+        ) : unavailable > 0 ? (
+          <>
+            <CheckoutButton disabled />
+            <p className="text-2xs text-ink-muted">Remove sold-out pieces to check out.</p>
+          </>
+        ) : (
+          <CheckoutButton />
+        )}
         <Link href="/collections/new" className="btn btn-ghost self-center">
           Continue shopping
         </Link>
       </div>
       <p className="text-2xs text-ink-muted">
-        Prices reflect the current catalogue and are confirmed at checkout. Taxes are calculated at checkout.
+        Prices reflect the current catalogue and are confirmed at checkout. Your pieces are held for 30 minutes while
+        you pay.
       </p>
     </aside>
   );

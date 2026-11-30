@@ -101,6 +101,37 @@ export async function getLiveStock(slugs: string[]): Promise<Map<string, number>
   return new Map(rows.map((r) => [r.slug, r.stock]));
 }
 
+/** What checkout needs about a product, read live from PostgreSQL. */
+export type CheckoutProduct = {
+  id: number;
+  slug: string;
+  name: string;
+  imageUrl: string;
+  priceCents: number;
+  stock: number;
+};
+
+/**
+ * Prices and stock straight from the database, bypassing the `products` cache.
+ * Checkout charges from these values only; nothing from the client or the
+ * cached catalog decides what an order costs.
+ */
+export async function getCheckoutProducts(slugs: string[]): Promise<Map<string, CheckoutProduct>> {
+  if (slugs.length === 0) return new Map();
+  const rows = await db
+    .select({
+      id: products.id,
+      slug: products.slug,
+      name: products.name,
+      imageUrl: products.imageUrl,
+      priceCents: products.priceCents,
+      stock: products.stock,
+    })
+    .from(products)
+    .where(inArray(products.slug, slugs));
+  return new Map(rows.map((r) => [r.slug, r]));
+}
+
 /**
  * The bag priced from current catalog data. Unknown products are dropped.
  * Deduped per request, so the header badge and the bag page agree.

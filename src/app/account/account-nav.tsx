@@ -2,29 +2,52 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Suspense } from "react";
 import { signOut } from "@/app/(auth)/actions";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 
 // Single source for the account sections: drives the nav and the breadcrumb trail.
-// Static routes only, so usePathname resolves during prerender without Suspense.
 const sections = [
   { href: "/account", label: "Overview" },
+  { href: "/account/orders", label: "Orders" },
   { href: "/account/details", label: "Account details" },
 ] as const;
 
-function useCurrentSection() {
-  const pathname = usePathname();
-  return sections.find((s) => s.href === pathname);
+type Section = (typeof sections)[number];
+
+/** The section a path belongs to; nested pages (an order) belong to their section. */
+function sectionFor(pathname: string): Section | undefined {
+  return sections.find((s) => pathname === s.href || (s.href !== "/account" && pathname.startsWith(`${s.href}/`)));
 }
 
+// /account/orders/[id] has a param unknown at build time, so usePathname
+// suspends there. Each consumer renders a neutral fallback (no current
+// section) so the rest of the layout stays in the static shell.
+
 export function AccountBreadcrumbs() {
-  const current = useCurrentSection();
+  return (
+    <Suspense fallback={<BreadcrumbTrail />}>
+      <CurrentBreadcrumbs />
+    </Suspense>
+  );
+}
+
+function CurrentBreadcrumbs() {
+  const pathname = usePathname();
+  return <BreadcrumbTrail current={sectionFor(pathname)} nested={pathname !== sectionFor(pathname)?.href} />;
+}
+
+function BreadcrumbTrail({ current, nested = false }: { current?: Section; nested?: boolean }) {
+  const home = { label: "Home", href: "/" };
+  if (!current || current.href === "/account") return <Breadcrumbs items={[home, { label: "Account" }]} />;
+
+  const account = { label: "Account", href: "/account" };
   return (
     <Breadcrumbs
       items={
-        current && current.href !== "/account"
-          ? [{ label: "Home", href: "/" }, { label: "Account", href: "/account" }, { label: current.label }]
-          : [{ label: "Home", href: "/" }, { label: "Account" }]
+        nested
+          ? [home, account, { label: current.label, href: current.href }, { label: "Order" }]
+          : [home, account, { label: current.label }]
       }
     />
   );
@@ -35,8 +58,18 @@ export function AccountBreadcrumbs() {
  * Desktop: a sticky vertical list beside it.
  */
 export function AccountNav() {
-  const current = useCurrentSection();
+  return (
+    <Suspense fallback={<NavList />}>
+      <CurrentNav />
+    </Suspense>
+  );
+}
 
+function CurrentNav() {
+  return <NavList current={sectionFor(usePathname())} />;
+}
+
+function NavList({ current }: { current?: Section }) {
   return (
     <nav
       aria-label="Account"

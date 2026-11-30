@@ -5,7 +5,7 @@ export function DetailList({ items, columns = 1 }: { items: { term: string; valu
       {items.map(({ term, value }) => (
         <div key={term} className="stack min-w-0 gap-1">
           <dt className="eyebrow">{term}</dt>
-          <dd className="break-words">{value}</dd>
+          <dd className="break-words whitespace-pre-line">{value}</dd>
         </div>
       ))}
     </dl>

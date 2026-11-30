@@ -4,3 +4,4 @@
 // (see the note at the top of that file before regenerating).
 export * from "./auth";
 export * from "./catalog";
+export * from "./orders";

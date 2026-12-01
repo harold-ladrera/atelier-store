@@ -1,9 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
+import { stockStatus } from "@/lib/catalog";
 import type { Product } from "@/lib/products";
 import { HeartIcon } from "./icons";
 import { ProductBadge } from "./product-badge";
 import { ProductPrice } from "./product-price";
+import { StockIndicator } from "./stock-indicator";
 
 export function ProductCard({
   product,
@@ -12,10 +14,19 @@ export function ProductCard({
   product: Product;
   sizes?: string;
 }) {
+  const { state } = stockStatus(product.stock);
+
   return (
     <article className="group relative stack gap-3">
       <div className="media-product">
-        <Image src={product.imageUrl} alt="" fill sizes={sizes} />
+        {/* Sold out dims the photo, as in the bag; the badge above it stays full strength. */}
+        <Image
+          src={product.imageUrl}
+          alt=""
+          fill
+          sizes={sizes}
+          className={state === "sold-out" ? "opacity-50" : undefined}
+        />
         <ProductBadge product={product} />
       </div>
 
@@ -44,6 +55,8 @@ export function ProductCard({
         {product.colors > 1 && (
           <p className="text-2xs text-ink-muted">{product.colors} colours</p>
         )}
+        {/* Low stock only: "In stock" on every card is noise, and sold out is the badge. */}
+        {state === "low-stock" && <StockIndicator stock={product.stock} className="text-2xs" />}
       </div>
     </article>
   );

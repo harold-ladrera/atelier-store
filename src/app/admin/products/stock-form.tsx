@@ -22,7 +22,11 @@ export function StockForm({ productId, name, stock }: { productId: number; name:
         <label htmlFor={id} className="sr-only">
           Stock for {name}
         </label>
+        {/* Keyed on the live figure: when stock changes underneath (a checkout,
+            an adjustment), the field re-mounts showing it, so a later Save
+            can't quietly write back the old number. */}
         <input
+          key={stock}
           id={id}
           name="stock"
           type="number"

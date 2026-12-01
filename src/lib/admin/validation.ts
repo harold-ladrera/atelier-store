@@ -149,6 +149,28 @@ export const updateStockSchema = z.object({
   stock: wholeNumber("the stock", 0, MAX_STOCK),
 });
 
+/** A signed change like "+12", "-2" or "12". "−" (U+2212) is accepted as minus. */
+export const adjustStockSchema = z.object({
+  id: productId,
+  delta: z
+    .string({ error: "Enter how many to add or remove." })
+    .trim()
+    .transform((v) => v.replace(/−/g, "-").replace(/\s+/g, ""))
+    .pipe(
+      z
+        .string()
+        .min(1, "Enter how many to add or remove.")
+        .regex(/^[+-]?\d{1,6}$/, "Enter a whole number, like +12 or -2."),
+    )
+    .transform(Number)
+    .pipe(
+      z
+        .number()
+        .refine((n) => n !== 0, "Enter a change other than 0.")
+        .refine((n) => Math.abs(n) <= MAX_STOCK, `Change stock by ${MAX_STOCK.toLocaleString("en-US")} or fewer.`),
+    ),
+});
+
 export type ProductField =
   | "name"
   | "slug"

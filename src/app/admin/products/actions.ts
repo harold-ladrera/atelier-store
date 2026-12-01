@@ -1,6 +1,6 @@
 "use server";
 
-import { and, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { refresh, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import type { z } from "zod";
@@ -17,6 +17,7 @@ import {
   type ProductField,
 } from "@/lib/admin/validation";
 import { requireAdmin } from "@/lib/auth/session";
+import { setStock } from "@/lib/inventory";
 import { PRODUCTS_TAG } from "@/lib/products";
 
 // Admin product writes. Server Actions are public POST endpoints whatever UI
@@ -143,9 +144,10 @@ export async function updateProduct(_prev: ProductFormState, formData: FormData)
 
 /**
  * Sets a product's stock, which is also its availability: 0 is sold out.
- * Compare-and-set on the stock the admin saw. Checkout reserves and returns
- * stock with relative updates, so a blind write from a stale page could erase
- * a reservation (or a release) that happened since it loaded.
+ * Compare-and-set on the stock the admin saw (setStock in src/lib/inventory.ts).
+ * Checkout reserves and returns stock with relative updates, so a blind write
+ * from a stale page could erase a reservation (or a release) that happened
+ * since it loaded.
  */
 export async function updateStock(_prev: StockFormState, formData: FormData): Promise<StockFormState> {
   await requireAdmin();
@@ -157,17 +159,15 @@ export async function updateStock(_prev: StockFormState, formData: FormData): Pr
   const { id, expected, stock } = parsed.data;
   if (stock === expected) return { status: "idle", message: "" };
 
-  const updated = await db
-    .update(products)
-    .set({ stock })
-    .where(and(eq(products.id, id), eq(products.stock, expected)))
-    .returning({ stock: products.stock });
-
-  if (updated.length === 0) {
+  const result = await setStock(id, expected, stock);
+  if (!result.ok) {
     refresh(); // Re-render with the current figure, so the next save compares against it.
     return {
       status: "error",
-      message: "Stock changed since this page loaded (an order may have reserved some). Check the new figure and try again.",
+      message:
+        result.reason === "missing"
+          ? "This product no longer exists."
+          : `Stock changed to ${result.stock} since this page loaded (an order may have reserved some). Check the new figure and try again.`,
     };
   }
 

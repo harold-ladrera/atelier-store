@@ -1,5 +1,5 @@
 // Idempotent catalog seed: `npm run db:seed`. Upserts on slug, so it is safe
-// to re-run. Uses relative imports and its own client (like drizzle.config.ts)
+// to re-run. Stock is only set when a product is first inserted. Uses relative imports and its own client (like drizzle.config.ts)
 // so it doesn't need the app's full env (e.g. BETTER_AUTH_SECRET).
 import { neon } from "@neondatabase/serverless";
 import { config } from "dotenv";
@@ -62,7 +62,8 @@ async function main() {
         imageUrl: sql`excluded.image_url`,
         description: sql`excluded.description`,
         details: sql`excluded.details`,
-        stock: sql`excluded.stock`,
+        // No `stock`: it's only set on insert. On a live database it's managed
+        // by admins and checkout reservations, and re-seeding mustn't reset it.
         createdAt: sql`excluded.created_at`,
         updatedAt: sql`now()`,
       },

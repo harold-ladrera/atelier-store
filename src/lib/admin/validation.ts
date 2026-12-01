@@ -171,6 +171,38 @@ export const adjustStockSchema = z.object({
     ),
 });
 
+/**
+ * Slugs a category can't take because a static route already owns the
+ * /collections/<slug> segment (src/app/collections/new).
+ */
+export const RESERVED_CATEGORY_SLUGS = new Set(["new"]);
+
+const categoryName = z
+  .string({ error: "Enter a name." })
+  // Collapse runs of whitespace, so "Outer   wear" can't sit beside "Outer wear".
+  .transform((v) => v.trim().replace(/\s+/g, " "))
+  .pipe(z.string().min(1, "Enter a name.").max(60, "Use 60 characters or fewer."));
+
+export const categoryId = z.coerce.number().int().positive();
+
+export const createCategorySchema = z.object({
+  name: categoryName,
+  // Blank: derived from the name. Fixed after creation, since /collections/<slug>
+  // links and the product filters refer to it.
+  slug: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .max(60, "Use 60 characters or fewer.")
+    .refine((v) => v === "" || SLUG_PATTERN.test(v), "Use lower-case letters, numbers and single hyphens."),
+});
+
+export const renameCategorySchema = z.object({ id: categoryId, name: categoryName });
+
+export const deleteCategorySchema = z.object({ id: categoryId });
+
+export type CategoryField = "name" | "slug";
+
 export type ProductField =
   | "name"
   | "slug"

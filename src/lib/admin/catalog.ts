@@ -4,7 +4,7 @@
 //
 // Every export checks the admin role itself, so a page that forgets its own
 // check still can't leak data (`npm run check:admin` enforces this).
-import { and, asc, desc, eq, gt, lte } from "drizzle-orm";
+import { and, asc, count, desc, eq, gt, lte } from "drizzle-orm";
 import { db } from "@/db";
 import { categories, products } from "@/db/schema";
 import { requireAdmin } from "@/lib/auth/session";
@@ -67,6 +67,25 @@ export async function getAdminProduct(id: number) {
     .limit(1);
   return row ?? null;
 }
+
+/** Every category with how many products it holds, for /admin/categories. */
+export async function getAdminCategories() {
+  await requireAdmin();
+
+  return db
+    .select({
+      id: categories.id,
+      slug: categories.slug,
+      name: categories.name,
+      productCount: count(products.id),
+    })
+    .from(categories)
+    .leftJoin(products, eq(products.categoryId, categories.id))
+    .groupBy(categories.id)
+    .orderBy(asc(categories.name), asc(categories.id));
+}
+
+export type AdminCategoryRow = Awaited<ReturnType<typeof getAdminCategories>>[number];
 
 /** Categories for the product form's select and the list filter. */
 export async function getAdminCategoryOptions() {

@@ -13,6 +13,9 @@ const envSchema = z
       .regex(/^(rk|sk)_(test|live)_\w+$/, "must be a Stripe restricted (rk_) or secret (sk_) key")
       .optional(),
     STRIPE_WEBHOOK_SECRET: z.string().startsWith("whsec_").optional(),
+    // A throwaway Neon branch for `npm run check:stock`, which writes test rows.
+    // The app never connects to it.
+    TEST_DATABASE_URL: z.url().optional(),
   })
   .superRefine((env, ctx) => {
     if (env.NODE_ENV !== "production") return;

@@ -11,6 +11,7 @@ import { Breadcrumbs, type Crumb } from "@/components/breadcrumbs";
 // admin gate, and every page and action checks requireAdmin() itself.
 const sections = [
   { href: "/admin/products", label: "Products", item: "Product" },
+  { href: "/admin/inventory", label: "Inventory", item: "Product" },
   { href: "/admin/categories", label: "Categories", item: "Category" },
   { href: "/admin/orders", label: "Orders", item: "Order" },
 ] as const;

@@ -5,10 +5,11 @@ import { Suspense } from "react";
 import { ProductPrice } from "@/components/product-price";
 import { StockIndicator } from "@/components/stock-indicator";
 import { getAdminCategoryOptions, getAdminProducts } from "@/lib/admin/catalog";
-import { productFiltersSchema, type ProductFilters } from "@/lib/admin/validation";
+import { productFiltersSchema } from "@/lib/admin/validation";
 import { requireAdmin } from "@/lib/auth/session";
 import { AdminPageHeader } from "../admin-page-header";
 import { AdminSkeleton } from "../admin-skeleton";
+import { ProductFilters } from "../product-filters";
 import { StockForm } from "./stock-form";
 
 export const metadata: Metadata = {
@@ -49,7 +50,7 @@ async function ProductList({ searchParams }: Pick<PageProps<"/admin/products">, 
 
   return (
     <div className="stack gap-6">
-      <Filters filters={filters} categories={categories} />
+      <ProductFilters filters={filters} categories={categories} clearHref="/admin/products" label="Filter products" />
 
       <p className="text-sm text-ink-muted" role="status">
         {rows.length} {rows.length === 1 ? "product" : "products"}
@@ -127,44 +128,5 @@ async function ProductList({ searchParams }: Pick<PageProps<"/admin/products">, 
         </div>
       )}
     </div>
-  );
-}
-
-/** A plain GET form, so filtering works before hydration and the URL is shareable. */
-function Filters({ filters, categories }: { filters: ProductFilters; categories: { slug: string; name: string }[] }) {
-  return (
-    <form method="get" className="flex flex-wrap items-end gap-4" aria-label="Filter products">
-      <div className="stack gap-2">
-        <label htmlFor="filter-category" className="label">
-          Category
-        </label>
-        <select id="filter-category" name="category" defaultValue={filters.category ?? ""} className="field w-48">
-          <option value="">All categories</option>
-          {categories.map((c) => (
-            <option key={c.slug} value={c.slug}>
-              {c.name}
-            </option>
-          ))}
-        </select>
-      </div>
-      <div className="stack gap-2">
-        <label htmlFor="filter-stock" className="label">
-          Availability
-        </label>
-        <select id="filter-stock" name="stock" defaultValue={filters.stock ?? ""} className="field w-48">
-          <option value="">Any</option>
-          <option value="low">Low stock</option>
-          <option value="out">Sold out</option>
-        </select>
-      </div>
-      <button type="submit" className="btn btn-secondary">
-        Apply
-      </button>
-      {(filters.category || filters.stock) && (
-        <Link href="/admin/products" className="btn btn-ghost self-center">
-          Clear
-        </Link>
-      )}
-    </form>
   );
 }

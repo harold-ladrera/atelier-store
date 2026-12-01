@@ -16,7 +16,8 @@
     "db:seed": "tsx src/db/seed/index.ts",
     "auth:make-admin": "tsx src/db/scripts/make-admin.ts",
     "orders:sweep": "tsx src/db/scripts/sweep-orders.ts",
-    "check:admin": "tsx scripts/check-admin-guards.ts"
+    "check:admin": "tsx scripts/check-admin-guards.ts",
+    "check:stock": "tsx scripts/check-stock.ts"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.1",

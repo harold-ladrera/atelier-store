@@ -86,6 +86,34 @@ export const collections: Collection[] = [
   },
 ];
 
+export type CollectionIntro = {
+  kicker: string;
+  body: string;
+  image: string;
+  alt: string;
+  /** CSS object-position for the wide crop, so the subject stays in frame. */
+  focus: string;
+};
+
+/** Editorial banners for /collections/[slug], keyed by category slug.
+ * Categories without one get the plain heading. */
+export const collectionIntros: Record<string, CollectionIntro> = {
+  women: {
+    kicker: "Autumn / Winter 2026",
+    body: "Dresses cut to move, blouses worked by hand and evening pieces made in runs of twenty.",
+    image: unsplash("1483985988355-763728e1935b", 2400, 1350),
+    alt: "Model in a burgundy wool coat and sunglasses carrying shopping bags",
+    focus: "50% 30%",
+  },
+  men: {
+    kicker: "Autumn / Winter 2026",
+    body: "Soft tailoring, crisp shirting and the denim and suede you wear for years.",
+    image: unsplash("1507679799987-c73779587ccf", 2400, 1350),
+    alt: "Man fastening the button of a navy tailored suit",
+    focus: "50% 40%",
+  },
+};
+
 export const campaign = {
   kicker: "The Atelier",
   title: "Made slowly. Made to be kept.",

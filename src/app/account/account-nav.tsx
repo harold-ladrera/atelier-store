@@ -10,6 +10,7 @@ import { Breadcrumbs } from "@/components/breadcrumbs";
 const sections = [
   { href: "/account", label: "Overview" },
   { href: "/account/orders", label: "Orders" },
+  { href: "/account/wishlist", label: "Wishlist" },
   { href: "/account/details", label: "Account details" },
 ] as const;
 

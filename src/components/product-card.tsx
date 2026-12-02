@@ -2,10 +2,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { stockStatus } from "@/lib/catalog";
 import type { Product } from "@/lib/products";
-import { HeartIcon } from "./icons";
 import { ProductBadge } from "./product-badge";
 import { ProductPrice } from "./product-price";
 import { StockIndicator } from "./stock-indicator";
+import { WishlistToggle } from "./wishlist-toggle";
 
 export function ProductCard({
   product,
@@ -30,13 +30,12 @@ export function ProductCard({
         <ProductBadge product={product} />
       </div>
 
-      <button
-        type="button"
-        className="btn-icon absolute top-1 right-1 z-10"
-        aria-label={`Save ${product.name} to wishlist`}
-      >
-        <HeartIcon width={18} height={18} />
-      </button>
+      <WishlistToggle
+        slug={product.slug}
+        name={product.name}
+        variant="icon"
+        className="absolute top-1 right-1 z-10"
+      />
 
       <div className="stack gap-1">
         <p className="eyebrow">{product.category.name}</p>

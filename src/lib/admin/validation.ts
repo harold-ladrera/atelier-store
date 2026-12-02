@@ -2,7 +2,7 @@
 // from an admin: every field is parsed here before it reaches the database,
 // and the DB CHECK constraints in src/db/schema/catalog.ts back these rules up.
 import { z } from "zod";
-import { productBadge } from "@/db/schema";
+import { orderStatuses, productBadge } from "@/db/schema";
 
 /** Highest price an admin can set: $999,999.99 (Stripe's per-charge limit for USD). */
 export const MAX_PRICE_CENTS = 99_999_999;
@@ -238,3 +238,25 @@ export const productFiltersSchema = z.object({
   stock: z.enum(["low", "out"]).optional().catch(undefined),
 });
 export type ProductFilters = z.infer<typeof productFiltersSchema>;
+
+export const ORDERS_PAGE_SIZE = 50;
+
+/**
+ * /admin/orders query string. Anything malformed falls back to "no filter" or
+ * page 1 rather than erroring, like productFiltersSchema.
+ *   status – one order_status value
+ *   q      – order number (uuid prefix), customer email or name
+ *   page   – 1-based
+ */
+export const orderFiltersSchema = z.object({
+  status: z.enum(orderStatuses).optional().catch(undefined),
+  q: z
+    .string()
+    .trim()
+    .max(100)
+    .transform((v) => v || undefined)
+    .optional()
+    .catch(undefined),
+  page: z.coerce.number().int().min(1).max(100_000).catch(1),
+});
+export type OrderFilters = z.infer<typeof orderFiltersSchema>;

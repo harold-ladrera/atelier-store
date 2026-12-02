@@ -7,7 +7,7 @@ import { requireUser } from "@/lib/auth/session";
 import { formatPrice } from "@/lib/catalog";
 import { getOrdersForUser } from "@/lib/orders";
 import { AccountSkeleton } from "../account-skeleton";
-import { OrderStatus, orderDate, orderNumber } from "./order-status";
+import { OrderStatus, orderDate, orderNumber } from "@/components/order-status";
 
 export const metadata: Metadata = {
   title: "Orders — Atelier",

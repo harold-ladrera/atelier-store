@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense, type ReactNode } from "react";
 import { requireUser } from "@/lib/auth/session";
 import { AccountSkeleton } from "../account-skeleton";
-import { DetailList } from "../detail-list";
+import { DetailList } from "@/components/detail-list";
 
 export const metadata: Metadata = {
   title: "Account details — Atelier",

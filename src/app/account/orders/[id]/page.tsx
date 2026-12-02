@@ -9,8 +9,8 @@ import { formatPrice } from "@/lib/catalog";
 import type { OrderStatus as Status } from "@/db/schema";
 import { getOrderForUser } from "@/lib/orders";
 import { AccountSkeleton } from "../../account-skeleton";
-import { DetailList } from "../../detail-list";
-import { OrderStatus, orderDate, orderNumber } from "../order-status";
+import { DetailList } from "@/components/detail-list";
+import { OrderStatus, orderDate, orderNumber } from "@/components/order-status";
 import { RefreshWhilePending } from "./refresh-while-pending";
 
 export const metadata: Metadata = {

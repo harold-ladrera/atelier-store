@@ -8,13 +8,22 @@ const copy: Record<Status, { label: string; dot: string; text: string }> = {
   failed: { label: "Payment failed", dot: "bg-sale", text: "text-sale" },
 };
 
-/** Status pill matching StockIndicator's dot-and-label treatment. */
-export function OrderStatus({ status }: { status: Status }) {
-  const { label, dot, text } = copy[status];
+/** Plain status names for the admin area, where "Checkout not completed" would be too soft. */
+export const adminStatusLabel: Record<Status, string> = {
+  pending: "Awaiting payment",
+  processing: "Payment processing",
+  paid: "Paid",
+  expired: "Expired",
+  failed: "Failed",
+};
+
+/** Status pill matching StockIndicator's dot-and-label treatment. `label` overrides the customer-facing copy. */
+export function OrderStatus({ status, label }: { status: Status; label?: string }) {
+  const { dot, text } = copy[status];
   return (
     <p className={`cluster gap-2 text-sm ${text}`}>
       <span aria-hidden="true" className={`size-1.5 rounded-pill ${dot}`} />
-      {label}
+      {label ?? copy[status].label}
     </p>
   );
 }

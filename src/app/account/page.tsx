@@ -6,8 +6,8 @@ import { requireUser } from "@/lib/auth/session";
 import { formatPrice } from "@/lib/catalog";
 import { getOrdersForUser } from "@/lib/orders";
 import { AccountSkeleton } from "./account-skeleton";
-import { DetailList } from "./detail-list";
-import { OrderStatus, orderDate, orderNumber } from "./orders/order-status";
+import { DetailList } from "@/components/detail-list";
+import { OrderStatus, orderDate, orderNumber } from "@/components/order-status";
 
 export const metadata: Metadata = {
   title: "Account — Atelier",

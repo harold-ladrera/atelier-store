@@ -12,6 +12,15 @@ let client: Stripe | undefined;
 
 export const isStripeConfigured = () => Boolean(env.STRIPE_SECRET_KEY && env.STRIPE_WEBHOOK_SECRET);
 
+/**
+ * A Stripe Dashboard link, in test or live mode to match the configured key,
+ * e.g. stripeDashboardUrl(`payments/${pi}`). Refunds are made there, not here.
+ */
+export function stripeDashboardUrl(path: string): string {
+  const live = env.STRIPE_SECRET_KEY?.includes("_live_") ?? false;
+  return `https://dashboard.stripe.com/${live ? "" : "test/"}${path}`;
+}
+
 /** The shared client. Throws if `STRIPE_SECRET_KEY` isn't set. */
 export function getStripe(): Stripe {
   if (!env.STRIPE_SECRET_KEY) throw new Error("STRIPE_SECRET_KEY is not set");

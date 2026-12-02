@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { ProductCard } from "@/components/product-card";
+import { collectionIntros, type CollectionIntro } from "@/lib/catalog";
 import {
   getCategories,
   getCategory,
@@ -23,7 +25,9 @@ export async function generateMetadata({
 
   return {
     title: `${category.name} — Atelier`,
-    description: `Shop ${category.name.toLowerCase()} at Atelier: pieces made in small runs by the workshops we have worked beside for years.`,
+    description:
+      collectionIntros[category.slug]?.body ??
+      `Shop ${category.name.toLowerCase()} at Atelier: pieces made in small runs by the workshops we have worked beside for years.`,
   };
 }
 
@@ -46,18 +50,23 @@ async function CollectionView({ slug }: { slug: string }) {
     getCategories(),
   ]);
   if (!category) notFound();
+  const intro = collectionIntros[category.slug];
 
   return (
     <>
       <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: category.name }]} />
 
       <section aria-labelledby="collection-title" className="container-page stack gap-8 pb-section">
-        <header className="stack max-w-xl gap-3">
-          <p className="eyebrow">Collection</p>
-          <h1 id="collection-title" className="text-h1">
-            {category.name}
-          </h1>
-        </header>
+        {intro ? (
+          <CollectionBanner name={category.name} intro={intro} />
+        ) : (
+          <header className="stack max-w-xl gap-3">
+            <p className="eyebrow">Collection</p>
+            <h1 id="collection-title" className="text-h1">
+              {category.name}
+            </h1>
+          </header>
+        )}
 
         <CategoryNav categories={allCategories} current={category.slug} />
 
@@ -90,6 +99,34 @@ async function CollectionView({ slug }: { slug: string }) {
         )}
       </section>
     </>
+  );
+}
+
+/* Editorial banner for collections with an intro (e.g. Women, Men): portrait on
+   phones so the subject keeps its height, widening as the viewport does. */
+function CollectionBanner({ name, intro }: { name: string; intro: CollectionIntro }) {
+  return (
+    <header className="relative media-cover aspect-[4/5] bg-surface sm:aspect-[3/2] lg:aspect-[21/9]">
+      <Image
+        src={intro.image}
+        alt={intro.alt}
+        fill
+        preload
+        sizes="(min-width: 120rem) 1792px, 100vw"
+        style={{ objectPosition: intro.focus }}
+      />
+      {/* Scrim keeps the overlay copy legible on any photograph. */}
+      <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/65 via-black/15 to-transparent lg:bg-linear-to-r lg:from-black/60 lg:via-black/20" />
+      <div className="theme-inverse absolute inset-x-0 bottom-0 bg-transparent!">
+        <div className="stack max-w-xl items-start gap-3 p-6 md:p-10 lg:p-14">
+          <p className="eyebrow text-ink">{intro.kicker}</p>
+          <h1 id="collection-title" className="text-display">
+            {name}
+          </h1>
+          <p className="text-ink/80">{intro.body}</p>
+        </div>
+      </div>
+    </header>
   );
 }
 

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useId, useRef, useState, useTransition, type FormEvent, type KeyboardEvent } from "react";
 import { z } from "zod";
 import { EyeIcon, EyeOffIcon, SpinnerIcon } from "@/components/icons";
+import { claimPendingWishlist } from "@/app/wishlist/actions";
 import { authClient } from "@/lib/auth/client";
 import {
   MIN_PASSWORD_LENGTH,
@@ -109,6 +110,8 @@ function AuthForm({ mode, next }: { mode: Mode; next: string }) {
           : await authClient.signIn.email(parsed.data);
         if (!error) {
           setRedirecting(true);
+          // Saves the piece a signed-out shopper tried to save, now that they're signed in.
+          await claimPendingWishlist().catch(() => {});
           // Full navigation, not router.replace: routes prefetched while signed out
           // (e.g. /account → the proxy's redirect to /sign-in) sit in the client
           // router cache and would be reused, bouncing the user back here.

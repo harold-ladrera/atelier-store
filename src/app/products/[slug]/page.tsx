@@ -5,12 +5,12 @@ import { notFound } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import { AddToBag } from "@/components/add-to-bag";
 import { Breadcrumbs } from "@/components/breadcrumbs";
-import { HeartIcon } from "@/components/icons";
 import { ProductBadge } from "@/components/product-badge";
 import { ProductCard } from "@/components/product-card";
 import { ProductPrice } from "@/components/product-price";
 import { SectionHeading } from "@/components/section-heading";
 import { StockIndicator } from "@/components/stock-indicator";
+import { WishlistToggle } from "@/components/wishlist-toggle";
 import { getProduct, getProductSlugs, getRelatedProducts, type Product } from "@/lib/products";
 
 export async function generateStaticParams() {
@@ -106,10 +106,7 @@ function ProductHero({ product }: { product: Product }) {
           <StockIndicator stock={product.stock} />
           <div className="stack gap-2">
             <AddToBag slug={product.slug} soldOut={soldOut} />
-            <button type="button" className="btn btn-secondary btn-block">
-              <HeartIcon width={16} height={16} />
-              Save to wishlist
-            </button>
+            <WishlistToggle slug={product.slug} name={product.name} variant="block" />
           </div>
         </div>
 

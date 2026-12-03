@@ -2,15 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { BagCount, BagLink } from "./bag-count";
 import { CloseIcon, MenuIcon, SearchIcon, UserIcon } from "./icons";
-
-const nav = [
-  { href: "/collections/new", label: "New In" },
-  { href: "/collections/women", label: "Women" },
-  { href: "/collections/men", label: "Men" },
-  { href: "/collections/bags", label: "Bags" },
-  { href: "/collections/shoes", label: "Shoes" },
-  { href: "/journal", label: "Journal" },
-];
+import { accountLink, primaryNav as nav, storesLink, visibleLinks } from "./site-nav";
 
 export function SiteHeader() {
   return (
@@ -47,12 +39,11 @@ export function SiteHeader() {
                 ))}
               </ul>
               <div className="container-page stack gap-3 pb-10">
-                <Link href="/account" className="label link-reveal self-start">
-                  Account
-                </Link>
-                <Link href="/stores" className="label link-reveal self-start">
-                  Stores
-                </Link>
+                {visibleLinks([accountLink, storesLink]).map((item) => (
+                  <Link key={item.href} href={item.href} className="label link-reveal self-start">
+                    {item.label}
+                  </Link>
+                ))}
               </div>
             </nav>
           </details>
@@ -76,7 +67,7 @@ export function SiteHeader() {
             <Link href="/search" className="btn-icon" aria-label="Search">
               <SearchIcon />
             </Link>
-            <Link href="/account" className="btn-icon hidden sm:inline-flex" aria-label="Account">
+            <Link href={accountLink.href} className="btn-icon hidden sm:inline-flex" aria-label="Account">
               <UserIcon />
             </Link>
             {/* The count reads a cookie, so only the badge waits; the header stays static. */}

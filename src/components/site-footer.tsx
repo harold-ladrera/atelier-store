@@ -1,22 +1,44 @@
 import Link from "next/link";
+import { aboutLink, journalLink, shopNav, storesLink, visibleLinks, type NavLink } from "./site-nav";
 
+// Links marked `hidden` have no page yet; a column with nothing left to show is dropped.
 const columns = [
   {
     title: "Shop",
-    links: ["New In", "Women", "Men", "Bags", "Shoes", "Gifts"],
+    links: [...shopNav, { href: "/gifts", label: "Gifts", hidden: true }],
   },
   {
     title: "Client Services",
-    links: ["Contact us", "Shipping", "Returns & exchanges", "Size guide", "Care guide"],
+    links: [
+      { href: "/contact-us", label: "Contact us", hidden: true },
+      { href: "/shipping", label: "Shipping", hidden: true },
+      { href: "/returns-and-exchanges", label: "Returns & exchanges", hidden: true },
+      { href: "/size-guide", label: "Size guide", hidden: true },
+      { href: "/care-guide", label: "Care guide", hidden: true },
+    ],
   },
   {
     title: "The House",
-    links: ["About Atelier", "Journal", "Sustainability", "Stores", "Careers"],
+    links: [
+      aboutLink,
+      journalLink,
+      { href: "/sustainability", label: "Sustainability", hidden: true },
+      storesLink,
+      { href: "/careers", label: "Careers", hidden: true },
+    ],
   },
-];
+] satisfies { title: string; links: NavLink[] }[];
 
-const slug = (s: string) =>
-  s.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-");
+const visibleColumns = columns
+  .map((col) => ({ ...col, links: visibleLinks(col.links) }))
+  .filter((col) => col.links.length > 0);
+
+const legal = visibleLinks([
+  { href: "/privacy", label: "Privacy", hidden: true },
+  { href: "/terms", label: "Terms", hidden: true },
+  { href: "/accessibility", label: "Accessibility", hidden: true },
+  { href: "/cookies", label: "Cookies", hidden: true },
+]);
 
 export function SiteFooter() {
   return (
@@ -33,14 +55,14 @@ export function SiteFooter() {
         </div>
 
         <div className="grid grid-cols-2 gap-10 sm:grid-cols-3 lg:col-span-3">
-          {columns.map((col) => (
+          {visibleColumns.map((col) => (
             <nav key={col.title} aria-label={col.title} className="stack gap-4">
               <h2 className="eyebrow">{col.title}</h2>
               <ul className="stack gap-2.5">
-                {col.links.map((label) => (
-                  <li key={label}>
-                    <Link href={`/${slug(label)}`} className="text-sm link-reveal">
-                      {label}
+                {col.links.map((link) => (
+                  <li key={link.href}>
+                    <Link href={link.href} className="text-sm link-reveal">
+                      {link.label}
                     </Link>
                   </li>
                 ))}
@@ -53,15 +75,17 @@ export function SiteFooter() {
       <div className="divider">
         <div className="container-page flex flex-col gap-3 py-6 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-2xs text-ink-muted">© 2026 Atelier. All rights reserved.</p>
-          <ul className="cluster gap-x-6 gap-y-2">
-            {["Privacy", "Terms", "Accessibility", "Cookies"].map((l) => (
-              <li key={l}>
-                <Link href={`/${slug(l)}`} className="text-2xs text-ink-muted link-reveal">
-                  {l}
-                </Link>
-              </li>
-            ))}
-          </ul>
+          {legal.length > 0 && (
+            <ul className="cluster gap-x-6 gap-y-2">
+              {legal.map((link) => (
+                <li key={link.href}>
+                  <Link href={link.href} className="text-2xs text-ink-muted link-reveal">
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       </div>
     </footer>

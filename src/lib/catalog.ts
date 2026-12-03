@@ -157,3 +157,43 @@ const withCents = new Intl.NumberFormat("en-US", { style: "currency", currency: 
  * the shown price always matches what Checkout charges. */
 export const formatPrice = (cents: number) =>
   (cents % 100 === 0 ? wholeDollars : withCents).format(cents / 100);
+
+/** /about — the house story. Images reuse frames already on the storefront. */
+export const about = {
+  hero: {
+    kicker: "The House",
+    title: "About Atelier",
+    body: "Considered clothing and accessories, made in small runs by the workshops we know by name.",
+    image: unsplash("1445205170230-053b83016050", 2400, 1350),
+    alt: "Warm-lit boutique rail of coats and knitwear",
+    focus: "50% 50%",
+  },
+  intro: {
+    title: "Made slowly. Made to be kept.",
+    body: [
+      "Atelier began with a simple preference: fewer pieces, made better, by people we could visit. We still work that way. Every coat, knit and bag is cut in small runs, so nothing is made in quantities no one will wear.",
+      "We would rather sell you one jacket you keep for a decade than three you replace by spring. That shapes everything we make: the cloth we choose, the way seams are finished, the care each piece is made to withstand.",
+    ],
+  },
+  principles: [
+    {
+      title: "Small runs",
+      body: "Each style is made in limited numbers. When a piece sells out, it may not return in the same cloth.",
+    },
+    {
+      title: "Workshops we know by name",
+      body: "From Florentine tanneries to the mills of northern Portugal, we work beside the same makers season after season.",
+    },
+    {
+      title: "Made to be kept",
+      body: "Durable materials, honest construction and in-house alterations, so a piece can change with you.",
+    },
+  ],
+  workshops: {
+    kicker: "The workshops",
+    title: "Where the work happens",
+    body: "Our makers set the pace. Leather is cut and stitched in Florence, wool and cotton are woven and knitted in northern Portugal, and every piece is checked by hand before it reaches you. We visit each workshop through the year, and the collections take shape at their tables as much as ours.",
+    image: unsplash("1558769132-cb1aea458c5e", 1400, 1750),
+    alt: "Neutral knitwear and cardigans hanging on a wooden rail beside dried pampas grass",
+  },
+};
